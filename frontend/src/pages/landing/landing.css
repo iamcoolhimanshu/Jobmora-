@@ -1,0 +1,337 @@
+/* ==========================================================================
+   Jobmora Editorial Landing Page Styles (Inspired by SureCRM Editorial Design)
+   Crisp white & luminous pastel surfaces in light mode + rich glass dark mode.
+   ========================================================================== */
+
+.jm-landing-root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.jm-font-display {
+  font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.jm-font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.jm-gradient-text {
+  background: linear-gradient(90deg, #2563eb 0%, #7c3aed 50%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .jm-gradient-text {
+  background: linear-gradient(90deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Scroll Progress Rainbow Hairline */
+.jm-scroll-progress {
+  height: 2.5px;
+  background: linear-gradient(90deg, #2563eb 0%, #7c3aed 45%, #ec4899 78%, #10b981 100%);
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+
+/* Pill Buttons */
+.jm-btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -10px rgba(37, 99, 235, 0.48);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.jm-btn-brand:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px -10px rgba(79, 70, 229, 0.55);
+  filter: brightness(1.05);
+}
+
+.jm-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 1.5px solid #dbeafe;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.jm-btn-outline:hover {
+  border-color: #93c5fd;
+  background: #ffffff;
+  box-shadow: 0 10px 24px -12px rgba(37, 99, 235, 0.22);
+  transform: translateY(-1px);
+}
+
+.dark .jm-btn-outline {
+  border-color: rgba(99, 102, 241, 0.35);
+  background: rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+}
+
+.dark .jm-btn-outline:hover {
+  border-color: #818cf8;
+  background: rgba(30, 41, 59, 0.95);
+}
+
+/* Full-Bleed Warm Luminous Pastel Hero Band */
+.jm-hero-band {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  background:
+    radial-gradient(62% 70% at 12% 14%, rgba(254, 205, 211, 0.78) 0%, transparent 64%),
+    radial-gradient(56% 62% at 88% 16%, rgba(191, 219, 254, 0.88) 0%, transparent 64%),
+    radial-gradient(55% 58% at 52% 48%, rgba(233, 213, 255, 0.72) 0%, transparent 68%),
+    radial-gradient(45% 45% at 78% 82%, rgba(254, 240, 138, 0.45) 0%, transparent 65%),
+    radial-gradient(45% 45% at 22% 84%, rgba(167, 243, 208, 0.42) 0%, transparent 65%),
+    linear-gradient(155deg, #fff1f2 0%, #f5f3ff 48%, #eff6ff 100%);
+}
+
+.dark .jm-hero-band {
+  background:
+    radial-gradient(60% 65% at 14% 16%, rgba(124, 58, 237, 0.26) 0%, transparent 64%),
+    radial-gradient(55% 60% at 86% 18%, rgba(37, 99, 235, 0.28) 0%, transparent 64%),
+    radial-gradient(50% 55% at 50% 55%, rgba(236, 72, 153, 0.16) 0%, transparent 68%),
+    linear-gradient(160deg, #020617 0%, #0f172a 52%, #090d1f 100%);
+}
+
+/* Vibrant Pastel Horizon Ambient Stage Card */
+.jm-hero-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 28px 64px -22px rgba(79, 70, 229, 0.22), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+  background:
+    radial-gradient(58% 68% at 15% 18%, rgba(251, 207, 232, 0.72) 0%, transparent 65%),
+    radial-gradient(56% 65% at 86% 18%, rgba(186, 230, 253, 0.8) 0%, transparent 68%),
+    radial-gradient(62% 60% at 50% 65%, rgba(221, 214, 254, 0.72) 0%, transparent 72%),
+    radial-gradient(50% 50% at 82% 85%, rgba(167, 243, 208, 0.6) 0%, transparent 70%),
+    rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(18px);
+}
+
+.dark .jm-hero-stage {
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: 0 28px 64px -22px rgba(0, 0, 0, 0.65);
+  background:
+    radial-gradient(58% 68% at 15% 18%, rgba(124, 58, 237, 0.24) 0%, transparent 65%),
+    radial-gradient(56% 65% at 86% 18%, rgba(37, 99, 235, 0.25) 0%, transparent 68%),
+    radial-gradient(62% 60% at 50% 65%, rgba(219, 39, 119, 0.16) 0%, transparent 72%),
+    rgba(15, 23, 42, 0.72);
+}
+
+/* Bento Cards */
+.jm-bento-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  height: 100%;
+}
+
+.jm-bento-card:hover {
+  transform: translateY(-3px);
+  border-color: #93c5fd;
+  box-shadow: 0 22px 44px -20px rgba(37, 99, 235, 0.16);
+}
+
+.dark .jm-bento-card {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+.dark .jm-bento-card:hover {
+  border-color: #4f46e5;
+  box-shadow: 0 22px 44px -20px rgba(79, 70, 229, 0.32);
+}
+
+/* Pill Filter Bar */
+.jm-pill-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 4px 14px -6px rgba(37, 99, 235, 0.08);
+}
+
+.dark .jm-pill-bar {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+.jm-pill-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.jm-pill-btn:hover {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+.dark .jm-pill-btn {
+  color: #94a3b8;
+}
+
+.dark .jm-pill-btn:hover {
+  color: #f8fafc;
+  background: #1e293b;
+}
+
+.jm-pill-btn.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+}
+
+/* Soft Tinted Section Surfaces */
+.jm-section-tint-violet {
+  background: linear-gradient(155deg, #f3f7ff 0%, #f5f3ff 45%, #fff5f7 100%);
+}
+.dark .jm-section-tint-violet {
+  background: linear-gradient(155deg, #090e1f 0%, #0f172a 55%, #110c22 100%);
+}
+
+.jm-section-tint-mint {
+  background: linear-gradient(155deg, #f0fdfa 0%, #eff6ff 52%, #f5f3ff 100%);
+}
+.dark .jm-section-tint-mint {
+  background: linear-gradient(155deg, #071518 0%, #0f172a 55%, #0e1026 100%);
+}
+
+.jm-section-tint-rose {
+  background: linear-gradient(155deg, #fdf4ff 0%, #fff1f2 50%, #eff6ff 100%);
+}
+.dark .jm-section-tint-rose {
+  background: linear-gradient(155deg, #130b20 0%, #0f172a 52%, #0a1328 100%);
+}
+
+.jm-cta-surface {
+  background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 50%, #ecfdf5 100%);
+  border: 1.5px solid #dbeafe;
+}
+.dark .jm-cta-surface {
+  background: linear-gradient(135deg, rgba(88, 28, 135, 0.35) 0%, rgba(30, 58, 138, 0.38) 52%, rgba(6, 78, 59, 0.32) 100%);
+  border: 1.5px solid rgba(99, 102, 241, 0.3);
+}
+
+/* Signature Animations */
+@keyframes jmFloatY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes jmDashFlow {
+  to { stroke-dashoffset: -24; }
+}
+
+@keyframes jmCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes jmSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes jmPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.jm-float-chip {
+  animation: jmFloatY 6s ease-in-out infinite;
+}
+
+.jm-dash-line {
+  animation: jmDashFlow 1.4s linear infinite;
+}
+
+.jm-caret {
+  animation: jmCaretBlink 1.1s steps(1) infinite;
+}
+
+.jm-pulse-dot {
+  animation: jmPulseDot 2s ease-in-out infinite;
+}
+
+.jm-spin-slow {
+  animation: jmSpinSlow 90s linear infinite;
+}
+
+/* Floating Back-To-Top Button */
+.jm-back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid #bfdbfe;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.jm-back-to-top:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -8px rgba(79, 70, 229, 0.52);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm-float-chip,
+  .jm-dash-line,
+  .jm-caret,
+  .jm-pulse-dot,
+  .jm-spin-slow {
+    animation: none !important;
+  }
+}
