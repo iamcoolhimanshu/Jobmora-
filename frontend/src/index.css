@@ -3,9 +3,37 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
+}
+
+/* Smooth modern scrollbars on desktop */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.55);
 }
 
 @layer utilities {
@@ -62,6 +90,13 @@
 .dark .jm-pastel-canvas {
   background-color: #020617;
   background-image: none;
+}
+
+/* Disable fixed-attachment background on mobile for 60fps smooth touch scrolling */
+@media (max-width: 768px) {
+  .jm-pastel-canvas {
+    background-attachment: scroll;
+  }
 }
 
 /* Frosted White Glass Card in White Mode -> Pure Slate-900 Card in Dark Mode */

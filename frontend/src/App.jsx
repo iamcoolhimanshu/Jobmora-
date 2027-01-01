@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
@@ -37,6 +38,11 @@ import NotFoundPage from './pages/NotFoundPage';
 
 function AppShell() {
   const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname]);
+
   const isLandingPage = location.pathname === '/';
   const isStandaloneShell =
     location.pathname === '/login' ||
