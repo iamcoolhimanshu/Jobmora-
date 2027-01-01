@@ -69,9 +69,10 @@ public class SecurityConfig {
                         // Allow browser CORS preflight OPTIONS requests.
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // Public authentication, WebSocket handshake (/ws), and OpenAPI Swagger documentation endpoints.
+                        // Public authentication, WebSocket handshake (/ws), certificate verification, and OpenAPI docs.
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/certificates/verify/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
                         // Job Seeker specific routes MUST be declared before the public GET /api/jobs/* wildcard.
@@ -83,6 +84,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/applications/**").hasRole("JOB_SEEKER")
                         .requestMatchers("/api/saved-jobs/**").hasRole("JOB_SEEKER")
                         .requestMatchers("/api/skill-tests/**").hasRole("JOB_SEEKER")
+                        .requestMatchers("/api/certificates/me").hasRole("JOB_SEEKER")
                         .requestMatchers("/api/resume/**").hasRole("JOB_SEEKER")
                         .requestMatchers("/api/badges/me").hasRole("JOB_SEEKER")
                         .requestMatchers("/api/mock-interviews/**").hasRole("JOB_SEEKER")

@@ -4,18 +4,21 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobapp.dto.QuestionPromptResponse;
 import com.jobapp.dto.QuestionReviewResponse;
+import com.jobapp.dto.SkillCertificateResponse;
 import com.jobapp.dto.SkillTestCardResponse;
 import com.jobapp.dto.SkillTestResultResponse;
 import com.jobapp.dto.StartSkillTestRequest;
 import com.jobapp.dto.StartSkillTestResponse;
 import com.jobapp.dto.SubmitSkillTestRequest;
 import com.jobapp.entity.Question;
+import com.jobapp.entity.SkillCertificate;
 import com.jobapp.entity.SkillLevel;
 import com.jobapp.entity.SkillTest;
 import com.jobapp.entity.TestAttempt;
 import com.jobapp.entity.User;
 import com.jobapp.exception.ApiException;
 import com.jobapp.repository.QuestionRepository;
+import com.jobapp.repository.SkillCertificateRepository;
 import com.jobapp.repository.SkillTestRepository;
 import com.jobapp.repository.TestAttemptRepository;
 import org.springframework.http.HttpStatus;
@@ -31,6 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Handles candidate skill assessments: listing available tests, generating/storing MCQs, enforcing timers, and scoring.
@@ -43,27 +47,33 @@ public class SkillTestService {
     private final SkillTestRepository skillTestRepository;
     private final QuestionRepository questionRepository;
     private final TestAttemptRepository testAttemptRepository;
+    private final SkillCertificateRepository skillCertificateRepository;
     private final UserService userService;
     private final AiService aiService;
     private final SkillBadgeService skillBadgeService;
+    private final NotificationService notificationService;
     private final ObjectMapper objectMapper;
 
-    // Injects repositories and helper services for skill test generation, scoring, and badge awarding.
+    // Injects repositories and helper services for skill test generation, scoring, badges, and certificates.
     public SkillTestService(
             SkillTestRepository skillTestRepository,
             QuestionRepository questionRepository,
             TestAttemptRepository testAttemptRepository,
+            SkillCertificateRepository skillCertificateRepository,
             UserService userService,
             AiService aiService,
             SkillBadgeService skillBadgeService,
+            NotificationService notificationService,
             ObjectMapper objectMapper
     ) {
         this.skillTestRepository = skillTestRepository;
         this.questionRepository = questionRepository;
         this.testAttemptRepository = testAttemptRepository;
+        this.skillCertificateRepository = skillCertificateRepository;
         this.userService = userService;
         this.aiService = aiService;
         this.skillBadgeService = skillBadgeService;
+        this.notificationService = notificationService;
         this.objectMapper = objectMapper;
     }
 
@@ -316,6 +326,13 @@ public class SkillTestService {
             badgeAwarded = skillBadgeService.awardOrUpgradeBadge(seeker, test.getSkill(), test.getLevel(), scorePercent);
         }
 
+        // Issue a HackerRank-style shareable Skill Certificate when the candidate achieves a perfect 100% score.
+        String certificateCode = null;
+        if (scorePercent == 100) {
+            SkillCertificate cert = issueCertificateIfMissing(seeker, test, attempt, now);
+            certificateCode = cert.getCertificateCode();
+        }
+
         // Deduplicate weak topic labels and limit to 5 concise focus areas.
         List<String> distinctWeakTopics = weakTopics.stream().distinct().limit(5).toList();
 
@@ -334,6 +351,7 @@ public class SkillTestService {
                 attempt.getStartedAt().plusMinutes(test.getDurationMinutes()),
                 attempt.getSubmittedAt(),
                 badgeAwarded,
+                certificateCode,
                 distinctWeakTopics,
                 reviews,
                 null
@@ -376,6 +394,7 @@ public class SkillTestService {
                     attempt.getStartedAt().plusMinutes(test.getDurationMinutes()),
                     null,
                     false,
+                    null,
                     List.of(),
                     List.of(),
                     prompts
@@ -409,6 +428,10 @@ public class SkillTestService {
             ));
         }
 
+        String certCode = skillCertificateRepository.findByAttemptId(attempt.getId())
+                .map(SkillCertificate::getCertificateCode)
+                .orElse(null);
+
         return new SkillTestResultResponse(
                 attempt.getId(),
                 test.getId(),
@@ -424,6 +447,7 @@ public class SkillTestService {
                 attempt.getStartedAt().plusMinutes(test.getDurationMinutes()),
                 attempt.getSubmittedAt(),
                 Boolean.TRUE.equals(attempt.getPassed()),
+                certCode,
                 weakTopics.stream().distinct().limit(5).toList(),
                 reviews,
                 null
@@ -442,6 +466,9 @@ public class SkillTestService {
                     int correct = attempt.getScorePercent() != null
                             ? (int) Math.round((attempt.getScorePercent() * total) / 100.0)
                             : 0;
+                    String certCode = skillCertificateRepository.findByAttemptId(attempt.getId())
+                            .map(SkillCertificate::getCertificateCode)
+                            .orElse(null);
                     return new SkillTestResultResponse(
                             attempt.getId(),
                             test.getId(),
@@ -457,12 +484,80 @@ public class SkillTestService {
                             attempt.getStartedAt().plusMinutes(test.getDurationMinutes()),
                             attempt.getSubmittedAt(),
                             Boolean.TRUE.equals(attempt.getPassed()),
+                            certCode,
                             List.of(),
                             List.of(),
                             null
                     );
                 })
                 .toList();
+    }
+
+    // Lists all official HackerRank-style certificates earned by the logged-in job seeker.
+    @Transactional(readOnly = true)
+    public List<SkillCertificateResponse> getMyCertificates(String seekerEmail) {
+        User seeker = userService.getUserEntityByEmail(seekerEmail);
+        return skillCertificateRepository.findByUserIdOrderByIssuedAtDesc(seeker.getId())
+                .stream()
+                .map(this::toCertificateResponse)
+                .toList();
+    }
+
+    // Publicly verifies a certificate by its unique code for shareable HackerRank-style links.
+    @Transactional(readOnly = true)
+    public SkillCertificateResponse verifyCertificateByCode(String certificateCode) {
+        SkillCertificate cert = skillCertificateRepository.findByCertificateCode(certificateCode.trim())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Certificate not found or invalid code"));
+        return toCertificateResponse(cert);
+    }
+
+    // Creates and saves a unique SkillCertificate for a 100%-score attempt and notifies the candidate.
+    private SkillCertificate issueCertificateIfMissing(
+            User seeker,
+            SkillTest test,
+            TestAttempt attempt,
+            LocalDateTime issuedAt
+    ) {
+        return skillCertificateRepository.findByAttemptId(attempt.getId()).orElseGet(() -> {
+            String code = "JM-CERT-" + issuedAt.getYear() + "-"
+                    + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
+            SkillCertificate cert = new SkillCertificate();
+            cert.setCertificateCode(code);
+            cert.setUser(seeker);
+            cert.setSkillTest(test);
+            cert.setAttempt(attempt);
+            cert.setSkill(test.getSkill());
+            cert.setLevel(test.getLevel());
+            cert.setScorePercent(100);
+            cert.setIssuedAt(issuedAt);
+            cert.setExpiresAt(issuedAt.plusMonths(12));
+            SkillCertificate saved = skillCertificateRepository.save(cert);
+
+            notificationService.createNotification(
+                    seeker,
+                    "Perfect 100%! You unlocked a Verified Jobmora Certificate in "
+                            + test.getSkill() + " (" + code + ")."
+            );
+            return saved;
+        });
+    }
+
+    // Maps a SkillCertificate entity to its public SkillCertificateResponse DTO.
+    private SkillCertificateResponse toCertificateResponse(SkillCertificate cert) {
+        boolean isValid = cert.getExpiresAt() != null && cert.getExpiresAt().isAfter(LocalDateTime.now());
+        return new SkillCertificateResponse(
+                cert.getId(),
+                cert.getCertificateCode(),
+                cert.getAttempt().getId(),
+                cert.getUser().getFullName(),
+                cert.getUser().getHeadline(),
+                cert.getSkill(),
+                cert.getLevel(),
+                cert.getScorePercent(),
+                cert.getIssuedAt(),
+                cert.getExpiresAt(),
+                isValid
+        );
     }
 
     // Returns default duration in minutes for each assessment tier.

@@ -11,7 +11,7 @@ import {
   User,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { badgeApi, userApi } from '../api/jobmoraApi';
+import { badgeApi, certificateApi, userApi } from '../api/jobmoraApi';
 import { extractErrorMessage } from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
 import Card from '../components/Card';
@@ -33,6 +33,7 @@ export default function ProfilePage() {
   const [resumeFileName, setResumeFileName] = useState('');
   const [skills, setSkills] = useState([]);
   const [badges, setBadges] = useState([]);
+  const [certificates, setCertificates] = useState([]);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -41,6 +42,10 @@ export default function ProfilePage() {
       badgeApi
         .getMyBadges()
         .then((list) => setBadges(Array.isArray(list) ? list : []))
+        .catch(() => {});
+      certificateApi
+        .getMy()
+        .then((list) => setCertificates(Array.isArray(list) ? list : []))
         .catch(() => {});
     }
   }, [user?.role]);
@@ -209,6 +214,35 @@ export default function ProfilePage() {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {certificates.length > 0 && (
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                100% Score Verified Certificates ({certificates.length})
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {certificates.map((cert) => (
+                  <Link
+                    key={cert.id}
+                    to={`/certificates/${cert.certificateCode}`}
+                    className="p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 flex items-center justify-between gap-3 hover:border-emerald-400 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-emerald-900 dark:text-emerald-200 truncate">
+                        {cert.skill} ({cert.level}) — 100%
+                      </p>
+                      <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">
+                        {cert.certificateCode}
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                      View ↗
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </Card>

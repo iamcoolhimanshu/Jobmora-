@@ -32,6 +32,7 @@ public class SkillTestResultResponse {
     private LocalDateTime expiresAt;
     private LocalDateTime submittedAt;
     private boolean badgeAwarded;
+    private String certificateCode;
     private List<String> weakTopics;
     private List<QuestionReviewResponse> reviews;
     private List<QuestionPromptResponse> questions;

@@ -18,6 +18,7 @@ import RecommendedJobsPage from './pages/RecommendedJobsPage';
 import SkillTestsPage from './pages/SkillTestsPage';
 import SkillTestAttemptPage from './pages/SkillTestAttemptPage';
 import SkillTestResultPage from './pages/SkillTestResultPage';
+import CertificatePage from './pages/CertificatePage';
 import ResumeAnalyzerPage from './pages/ResumeAnalyzerPage';
 import MockInterviewSetupPage from './pages/MockInterviewSetupPage';
 import MockInterviewSessionPage from './pages/MockInterviewSessionPage';
@@ -53,6 +54,7 @@ function AppShell() {
           <Route path="/jobs/:id" element={<JobDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/certificates/:code" element={<CertificatePage />} />
 
           {/* Authenticated Profile */}
           <Route

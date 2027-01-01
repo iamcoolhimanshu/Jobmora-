@@ -330,6 +330,14 @@ class JobmoraEndToEndTest {
         JsonNode testResult = objectMapper.readTree(submitTestRes.body());
         assertEquals(100, testResult.get("scorePercent").asInt());
         assertTrue(testResult.get("passed").asBoolean());
+        String certCode = testResult.get("certificateCode").asText();
+        assertTrue(certCode.startsWith("JM-CERT-"), "Expected 100% score to issue a HackerRank-style certificate");
+
+        // Verify /api/certificates/me and public /api/certificates/verify/{code}
+        assertEquals(1, objectMapper.readTree(send("GET", "/api/certificates/me", null, seekerToken).body()).size());
+        HttpResponse<String> verifyCertRes = send("GET", "/api/certificates/verify/" + certCode, null, null);
+        assertEquals(200, verifyCertRes.statusCode());
+        assertTrue(objectMapper.readTree(verifyCertRes.body()).get("valid").asBoolean());
 
         // Verify badge was auto-awarded on /api/badges/me and /api/users/{id}/badges.
         HttpResponse<String> badgesRes = send("GET", "/api/badges/me", null, seekerToken);

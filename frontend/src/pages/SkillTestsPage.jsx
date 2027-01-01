@@ -301,7 +301,15 @@ export default function SkillTestsPage() {
                     <td className="px-4 py-3.5 text-xs text-slate-500 dark:text-slate-400">
                       {formatRelativeTime(att.submittedAt || att.startedAt)}
                     </td>
-                    <td className="px-6 py-3.5 text-right">
+                    <td className="px-6 py-3.5 text-right space-x-3">
+                      {att.certificateCode && (
+                        <Link
+                          to={`/certificates/${att.certificateCode}`}
+                          className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                        >
+                          Certificate ↗
+                        </Link>
+                      )}
                       {att.submittedAt ? (
                         <Link
                           to={`/skills/result/${att.attemptId}`}

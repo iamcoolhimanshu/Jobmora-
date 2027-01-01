@@ -74,7 +74,7 @@ const MATCH_STORIES = [
     candidateInitials: 'ND',
     candidateGrad: 'from-sky-500 to-blue-600',
     candidateSkills: ['React 18', 'Tailwind CSS', 'UI/UX'],
-    recruiterName: 'Ananya Sharma',
+    recruiterName: 'Khushi',
     recruiterTitle: 'Design & Web Hiring · RazorScale',
     recruiterInitials: 'AS',
     recruiterGrad: 'from-fuchsia-500 via-pink-500 to-rose-500',

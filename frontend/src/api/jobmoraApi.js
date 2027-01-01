@@ -53,6 +53,11 @@ export const badgeApi = {
   getUserBadges: (userId) => axiosClient.get(`/users/${userId}/badges`).then((r) => r.data),
 };
 
+export const certificateApi = {
+  getMy: () => axiosClient.get('/certificates/me').then((r) => r.data),
+  verifyByCode: (code) => axiosClient.get(`/certificates/verify/${code}`).then((r) => r.data),
+};
+
 export const resumeAnalyzerApi = {
   analyze: (file, { jobId = null, onProgress = null } = {}) => {
     const formData = new FormData();

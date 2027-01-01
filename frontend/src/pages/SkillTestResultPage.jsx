@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
+  Award,
   CheckCircle2,
   RotateCcw,
   ShieldCheck,
@@ -143,8 +144,15 @@ export default function SkillTestResultPage() {
             </p>
 
             <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-2.5">
+              {result.certificateCode && (
+                <Link to={`/certificates/${result.certificateCode}`}>
+                  <Button variant="primary" size="sm" icon={Award}>
+                    View Official Certificate
+                  </Button>
+                </Link>
+              )}
               <Link to="/skills">
-                <Button variant="primary" size="sm" icon={RotateCcw}>
+                <Button variant={result.certificateCode ? 'outline' : 'primary'} size="sm" icon={RotateCcw}>
                   Take Another Assessment
                 </Button>
               </Link>

@@ -3,53 +3,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
-  Building2,
   Eye,
   EyeOff,
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
-  UserCheck,
-  Zap,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { extractErrorMessage } from '../api/axiosClient';
 import AuthSplitShell from '../components/AuthSplitShell';
-
-const DEMO_ACCOUNTS = [
-  {
-    id: 'seeker',
-    label: 'Job Seeker',
-    sub: 'Aarav · Java/React',
-    email: 'seeker@jobapp.com',
-    pass: 'Seeker@123',
-    icon: UserCheck,
-    accent: 'text-blue-600 dark:text-blue-400',
-    activeBg: 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/50 ring-2 ring-blue-500/15',
-  },
-  {
-    id: 'recruiter',
-    label: 'Recruiter',
-    sub: 'RazorScale Tech',
-    email: 'recruiter1@jobapp.com',
-    pass: 'Recruiter@123',
-    icon: Building2,
-    accent: 'text-violet-600 dark:text-violet-400',
-    activeBg: 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/50 ring-2 ring-violet-500/15',
-  },
-  {
-    id: 'admin',
-    label: 'Admin',
-    sub: 'Platform Ops',
-    email: 'admin@jobapp.com',
-    pass: 'Admin@123',
-    icon: ShieldCheck,
-    accent: 'text-pink-600 dark:text-pink-400',
-    activeBg: 'border-pink-500 bg-pink-50/70 dark:bg-pink-950/50 ring-2 ring-pink-500/15',
-  },
-];
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -59,7 +22,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedDemo, setSelectedDemo] = useState('');
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -77,14 +39,6 @@ export default function LoginPage() {
 
   const handleBlur = (name, val) => {
     setErrors((prev) => ({ ...prev, [name]: validateField(name, val) }));
-  };
-
-  const handleSelectDemo = (demo) => {
-    setSelectedDemo(demo.id);
-    setEmail(demo.email);
-    setPassword(demo.pass);
-    setErrors({});
-    setFormError('');
   };
 
   const handleSubmit = async (e) => {
@@ -138,46 +92,8 @@ export default function LoginPage() {
           Welcome back
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Enter your credentials or pick a 1-click demo workspace below.
+          Enter your email and password to access your workspace.
         </p>
-
-        {/* Polished 1-Click Demo Switcher */}
-        <div className="mt-5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center justify-between mb-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
-              Instant Demo Access
-            </span>
-            <span className="text-[11px] text-slate-400">1-click autofill</span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {DEMO_ACCOUNTS.map((demo) => {
-              const Icon = demo.icon;
-              const isSelected = selectedDemo === demo.id;
-              return (
-                <button
-                  key={demo.id}
-                  type="button"
-                  onClick={() => handleSelectDemo(demo)}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
-                    isSelected
-                      ? demo.activeBg
-                      : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-300 dark:hover:border-indigo-700'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 mb-1 ${demo.accent}`} />
-                  <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
-                    {demo.label}
-                  </p>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                    {demo.sub}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {formError && (
           <div className="mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 flex items-start gap-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">

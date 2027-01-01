@@ -15,6 +15,7 @@ import com.jobapp.repository.NotificationRepository;
 import com.jobapp.repository.UserRepository;
 import com.jobapp.service.FileStorageService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -23,9 +24,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Seeds initial demo accounts, companies, and 8 sample jobs on startup so Jobmora looks alive immediately.
+ * Optional demo data seeder. Disabled by default (app.seed.enabled=false) so production databases stay clean.
  */
 @Component
+@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
 public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
@@ -62,10 +64,15 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         // Safely widen any legacy MySQL ENUM column on applications.status to VARCHAR(32) for VIEWED/INTERVIEW stages.
-        try {
-            jdbcTemplate.execute("ALTER TABLE applications MODIFY COLUMN status VARCHAR(32) NOT NULL");
+        try (var conn = jdbcTemplate.getDataSource() != null ? jdbcTemplate.getDataSource().getConnection() : null) {
+            if (conn != null) {
+                String dbProduct = conn.getMetaData().getDatabaseProductName().toLowerCase();
+                if (dbProduct.contains("mysql")) {
+                    jdbcTemplate.execute("ALTER TABLE applications MODIFY COLUMN status VARCHAR(32) NOT NULL");
+                }
+            }
         } catch (Exception ignored) {
-            // Safe no-op if already VARCHAR(32) or running on H2 with compatible schema.
+            // Safe no-op if already VARCHAR(32) or running on PostgreSQL/H2.
         }
         // Always ensure the Admin account exists.
         if (!userRepository.existsByEmail("admin@jobapp.com")) {
